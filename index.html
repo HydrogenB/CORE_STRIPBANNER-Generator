@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CORE_STRIPBANNER JSON Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1e40af;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-400: #9ca3af;
+            --gray-500: #6b7280;
+            --gray-600: #4b5563;
+            --gray-700: #374151;
+            --gray-800: #1f2937;
+            --gray-900: #111827;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 24px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 14px;
+        }
+
+        .btn-primary {
+            background: white;
+            color: var(--primary);
+        }
+
+        .btn-primary:hover {
+            background: var(--gray-100);
+        }
+
+        .btn-secondary {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #059669;
+        }
+
+        .btn-warning {
+            background: var(--warning);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-sm {
+            padding: 4px 8px;
+            font-size: 12px;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 450px 1fr;
+            height: calc(100vh - 140px);
+        }
+
+        .preview-section {
+            background: var(--gray-100);
+            border-right: 1px solid var(--gray-200);
+            padding: 24px;
+            overflow-y: auto;
+        }
+
+        .preview-header {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: var(--gray-800);
+        }
+
+        .preview-time {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .preview-time label {
+            font-size: 14px;
+            color: var(--gray-600);
+        }
+
+        .preview-time input {
+            padding: 6px 12px;
+            border: 1px solid var(--gray-300);
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .preview-banner {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .preview-banner img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .preview-banner-info {
+            padding: 16px;
+        }
+
+        .preview-no-banner {
+            background: white;
+            border-radius: 12px;
+            padding: 32px;
+            text-align: center;
+            color: var(--gray-500);
+            aspect-ratio: 1074 / 240;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .banners-section {
+            padding: 24px;
+            overflow-y: auto;
+        }
+
+        .banners-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .banners-header h2 {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--gray-800);
+        }
+
+        .banner-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .banner-card {
+            background: white;
+            border: 1px solid var(--gray-200);
+            border-radius: 12px;
+            overflow: hidden;
+            transition: all 0.2s;
+        }
+
+        .banner-card.dragging {
+            opacity: 0.5;
+            transform: scale(0.95);
+        }
+
+        .banner-card-header {
+            padding: 12px 16px;
+            background: var(--gray-50);
+            border-bottom: 1px solid var(--gray-200);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: move;
+        }
+
+        .drag-handle {
+            color: var(--gray-400);
+            cursor: grab;
+        }
+
+        .drag-handle:active {
+            cursor: grabbing;
+        }
+
+        .banner-thumbnail {
+            width: 80px;
+            height: 18px;
+            border-radius: 4px;
+            object-fit: cover;
+            background: var(--gray-200);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--gray-400);
+            font-size: 10px;
+        }
+
+        .preview-banner img {
+            width: 100%;
+            height: auto;
+            display: block;
+            min-height: 100px;
+            background: var(--gray-100);
+        }
+
+        .preview-banner img.error {
+            padding: 40px;
+            text-align: center;
+            color: var(--gray-500);
+        }
+
+        .banner-info {
+            flex: 1;
+        }
+
+        .banner-id {
+            font-weight: 600;
+            color: var(--gray-800);
+            font-size: 14px;
+        }
+
+        .banner-dates {
+            font-size: 12px;
+            color: var(--gray-500);
+            margin-top: 2px;
+        }
+
+        .banner-status {
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .status-active {
+            background: var(--success);
+            color: white;
+        }
+
+        .status-inactive {
+            background: var(--gray-300);
+            color: var(--gray-600);
+        }
+
+        .banner-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .banner-content {
+            padding: 16px;
+            display: none;
+        }
+
+        .banner-content.expanded {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--gray-700);
+            margin-bottom: 6px;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid var(--gray-300);
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .form-group.error input {
+            border-color: var(--danger);
+        }
+
+        .form-error {
+            color: var(--danger);
+            font-size: 12px;
+            margin-top: 4px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .radio-group label {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 48px;
+            height: 24px;
+            background: var(--gray-300);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .toggle-switch.active {
+            background: var(--success);
+        }
+
+        .toggle-switch::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            transition: transform 0.2s;
+        }
+
+        .toggle-switch.active::after {
+            transform: translateX(24px);
+        }
+
+        .datetime-chips {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+
+        .chip {
+            padding: 4px 8px;
+            background: var(--gray-100);
+            border: 1px solid var(--gray-300);
+            border-radius: 4px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .chip:hover {
+            background: var(--gray-200);
+        }
+
+        .warning-chip {
+            background: rgba(245, 158, 11, 0.1);
+            border-color: var(--warning);
+            color: var(--warning);
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            margin-top: 8px;
+            display: inline-block;
+        }
+
+        .error-chip {
+            background: rgba(239, 68, 68, 0.1);
+            border-color: var(--danger);
+            color: var(--danger);
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            margin-top: 8px;
+            display: inline-block;
+        }
+
+        .image-preview {
+            width: 120px;
+            height: 27px;
+            object-fit: cover;
+            border-radius: 4px;
+            margin-top: 4px;
+            background: var(--gray-200);
+            aspect-ratio: 1074 / 240;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 16px 20px;
+            background: var(--gray-900);
+            color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            display: none;
+            animation: slideIn 0.3s ease;
+            z-index: 1000;
+        }
+
+        .toast.show {
+            display: block;
+        }
+
+        .toast.success {
+            background: var(--success);
+        }
+
+        .toast.warning {
+            background: var(--warning);
+        }
+
+        .toast.error {
+            background: var(--danger);
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .empty-state {
+            padding: 48px;
+            text-align: center;
+            color: var(--gray-500);
+        }
+
+        .empty-state svg {
+            width: 64px;
+            height: 64px;
+            margin: 0 auto 16px;
+            opacity: 0.5;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            max-width: 500px;
+            width: 90%;
+        }
+
+        .modal-header {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        .modal-body {
+            margin-bottom: 20px;
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎯 CORE_STRIPBANNER Generator</h1>
+            <div class="header-actions">
+                <label for="fileInput" class="btn btn-primary">
+                    📁 Load JSON
+                </label>
+                <input type="file" id="fileInput" accept=".json">
+                <button class="btn btn-secondary" onclick="clearAll()">🔄 Clear All</button>
+                <button class="btn btn-secondary" onclick="toggleFormat()">
+                    <span id="formatLabel">📐 Pretty</span>
+                </button>
+                <button class="btn btn-primary" onclick="copyJSON()">📋 Copy JSON</button>
+                <button class="btn btn-primary" onclick="downloadJSON()">💾 Download JSON</button>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="preview-section">
+                <div class="preview-header">
+                    Preview (First Eligible)
+                    <span style="font-size: 12px; color: #666; display: block; margin-top: 4px;">Banner Size: 1074×240 px</span>
+                </div>
+                <div class="preview-time">
+                    <label>Preview Time:</label>
+                    <input type="datetime-local" id="previewTime" onchange="updatePreview()">
+                    <button class="btn btn-sm" onclick="setPreviewNow()">Now</button>
+                </div>
+                <div id="previewContainer">
+                    <div class="preview-no-banner">
+                        No eligible banner at this time
+                    </div>
+                </div>
+            </div>
+
+            <div class="banners-section">
+                <div class="banners-header">
+                    <h2>Banner List (<span id="bannerCount">0</span>)</h2>
+                    <button class="btn btn-success" onclick="addBanner()">➕ Add Banner</button>
+                </div>
+                <div id="bannerList" class="banner-list">
+                    <div class="empty-state">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                        <p>No banners loaded yet</p>
+                        <p style="margin-top: 8px; font-size: 14px;">Load a JSON file or add a new banner to get started</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+    <script>
+        let bannerData = {
+            enable: true,
+            stripBanner: []
+        };
+        let prettyPrint = true;
+        let sortable = null;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            setPreviewNow();
+            loadFromLocalStorage();
+            initSortable();
+        });
+
+        // File input handler
+        document.getElementById('fileInput').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    try {
+                        const json = JSON.parse(event.target.result);
+                        bannerData = json;
+                        saveToLocalStorage();
+                        renderBanners();
+                        updatePreview();
+                        showToast('JSON loaded successfully', 'success');
+                    } catch (error) {
+                        showToast('Invalid JSON file: ' + error.message, 'error');
+                    }
+                };
+                reader.readAsText(file);
+            }
+        });
+
+        function initSortable() {
+            const list = document.getElementById('bannerList');
+            sortable = Sortable.create(list, {
+                animation: 150,
+                handle: '.banner-card-header',
+                ghostClass: 'dragging',
+                onEnd: (evt) => {
+                    const items = Array.from(evt.from.children);
+                    const newOrder = [];
+                    items.forEach(item => {
+                        const index = parseInt(item.dataset.index);
+                        if (!isNaN(index)) {
+                            newOrder.push(bannerData.stripBanner[index]);
+                        }
+                    });
+                    bannerData.stripBanner = newOrder;
+                    saveToLocalStorage();
+                    renderBanners();
+                    updatePreview();
+                }
+            });
+        }
+
+        function renderBanners() {
+            const container = document.getElementById('bannerList');
+            document.getElementById('bannerCount').textContent = bannerData.stripBanner.length;
+
+            if (!bannerData.stripBanner || bannerData.stripBanner.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                        <p>No banners loaded yet</p>
+                        <p style="margin-top: 8px; font-size: 14px;">Load a JSON file or add a new banner to get started</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = bannerData.stripBanner.map((banner, index) => {
+                const warnings = checkWarnings(index);
+                return `
+                    <div class="banner-card" data-index="${index}">
+                        <div class="banner-card-header">
+                            <span class="drag-handle">⋮⋮</span>
+                            <img src="${banner.image?.EN || banner.image?.TH || ''}" class="banner-thumbnail" onerror="this.style.background='#eee'; this.src='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'">
+                            <div class="banner-info">
+                                <div class="banner-id">${banner.id || 'Unnamed Banner'}</div>
+                                <div class="banner-dates">
+                                    ${formatDateShort(banner.status_on_at)} → ${formatDateShort(banner.status_off_at)}
+                                </div>
+                            </div>
+                            <span class="banner-status ${banner.status ? 'status-active' : 'status-inactive'}">
+                                ${banner.status ? 'Active' : 'Inactive'}
+                            </span>
+                            <div class="banner-actions">
+                                <button class="btn btn-sm" onclick="toggleExpand(${index})">✏️</button>
+                                <button class="btn btn-sm" onclick="duplicateBanner(${index})">📋</button>
+                                <button class="btn btn-sm btn-danger" onclick="deleteBanner(${index})">🗑️</button>
+                            </div>
+                        </div>
+                        ${warnings.map(w => `<div class="${w.type}-chip" style="margin: 8px 16px;">${w.message}</div>`).join('')}
+                        <div class="banner-content" id="content-${index}">
+                            ${renderBannerForm(banner, index)}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderBannerForm(banner, index) {
+            return `
+                <div class="form-group">
+                    <label>ID (Unique)</label>
+                    <input type="text" value="${banner.id || ''}" onchange="updateBannerField(${index}, 'id', this.value)" placeholder="e.g., iPhone17Launch">
+                    ${!banner.id ? '<div class="form-error">ID is required</div>' : ''}
+                </div>
+                
+                <div class="form-group">
+                    <label>Status</label>
+                    <div class="toggle-switch ${banner.status ? 'active' : ''}" onclick="toggleStatus(${index})"></div>
+                </div>
+
+                <div class="form-group">
+                    <label>URL Type</label>
+                    <div class="radio-group">
+                        ${['deeplink', 'private', 'public', 'internal', 'external'].map(type => `
+                            <label>
+                                <input type="radio" name="urlType-${index}" value="${type}" 
+                                    ${banner.urlLink?.type === type ? 'checked' : ''}
+                                    onchange="updateBannerField(${index}, 'urlLink.type', this.value)">
+                                ${type}
+                            </label>
+                        `).join('')}
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>URL</label>
+                    <input type="text" value="${banner.urlLink?.url || ''}" 
+                        onchange="updateBannerField(${index}, 'urlLink.url', this.value)"
+                        placeholder="e.g., trueapp://app.true.th/...">
+                    ${!banner.urlLink?.url ? '<div class="form-error">URL is required</div>' : ''}
+                </div>
+
+                <div class="form-group">
+                    <label>Images <span style="font-size: 11px; color: #888;">(Recommended: 1074×240 px, 9:2 ratio)</span></label>
+                    ${['TH', 'EN', 'MY', 'KM', 'ZH'].map(lang => `
+                        <div style="margin-bottom: 12px;">
+                            <label style="font-size: 12px; color: #666;">${lang}</label>
+                            <input type="text" value="${banner.image?.[lang] || ''}" 
+                                onchange="updateBannerField(${index}, 'image.${lang}', this.value)"
+                                placeholder="https://...">
+                            ${banner.image?.[lang] ? `<img src="${banner.image[lang]}" class="image-preview" onerror="this.style.display='none'">` : ''}
+                        </div>
+                    `).join('')}
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Start Date/Time</label>
+                        <input type="datetime-local" value="${formatDatetimeLocal(banner.status_on_at)}" 
+                            onchange="updateBannerField(${index}, 'status_on_at', this.value)">
+                        <div class="datetime-chips">
+                            <span class="chip" onclick="setQuickTime(${index}, 'status_on_at', 'now')">Now</span>
+                            <span class="chip" onclick="setQuickTime(${index}, 'status_on_at', 'today8')">Today 08:00</span>
+                            <span class="chip" onclick="setQuickTime(${index}, 'status_on_at', 'tomorrow')">Tomorrow 00:00</span>
+                        </div>
+                        ${!banner.status_on_at ? '<div class="form-error">Start time is required</div>' : ''}
+                    </div>
+                    <div class="form-group">
+                        <label>End Date/Time</label>
+                        <input type="datetime-local" value="${formatDatetimeLocal(banner.status_off_at)}" 
+                            onchange="updateBannerField(${index}, 'status_off_at', this.value)">
+                        <div class="datetime-chips">
+                            <span class="chip" onclick="setQuickTime(${index}, 'status_off_at', 'plus1h')">+1 hour</span>
+                            <span class="chip" onclick="setQuickTime(${index}, 'status_off_at', 'plus1d')">+1 day</span>
+                            <span class="chip" onclick="setQuickTime(${index}, 'status_off_at', 'plus1w')">+1 week</span>
+                        </div>
+                        ${!banner.status_off_at ? '<div class="form-error">End time is required</div>' : ''}
+                    </div>
+                </div>
+            `;
+        }
+
+        function toggleExpand(index) {
+            const content = document.getElementById(`content-${index}`);
+            content.classList.toggle('expanded');
+        }
+
+        function toggleStatus(index) {
+            bannerData.stripBanner[index].status = !bannerData.stripBanner[index].status;
+            saveToLocalStorage();
+            renderBanners();
+            updatePreview();
+        }
+
+        function updateBannerField(index, field, value) {
+            const keys = field.split('.');
+            let obj = bannerData.stripBanner[index];
+            
+            for (let i = 0; i < keys.length - 1; i++) {
+                if (!obj[keys[i]]) obj[keys[i]] = {};
+                obj = obj[keys[i]];
+            }
+            
+            obj[keys[keys.length - 1]] = value;
+            
+            // Validate unique ID
+            if (field === 'id') {
+                const duplicate = bannerData.stripBanner.find((b, i) => i !== index && b.id === value);
+                if (duplicate) {
+                    showToast('ID must be unique!', 'error');
+                    return;
+                }
+            }
+            
+            saveToLocalStorage();
+            renderBanners();
+            updatePreview();
+        }
+
+        function addBanner() {
+            const newBanner = {
+                id: `banner_${Date.now()}`,
+                status: false,
+                urlLink: {
+                    type: 'deeplink',
+                    url: ''
+                },
+                image: {
+                    TH: '',
+                    EN: '',
+                    MY: '',
+                    KM: '',
+                    ZH: ''
+                },
+                status_on_at: formatToISO(new Date()),
+                status_off_at: formatToISO(new Date(Date.now() + 86400000))
+            };
+            
+            bannerData.stripBanner.push(newBanner);
+            saveToLocalStorage();
+            renderBanners();
+            
+            // Auto-expand the new banner
+            setTimeout(() => {
+                toggleExpand(bannerData.stripBanner.length - 1);
+            }, 100);
+            
+            showToast('New banner added', 'success');
+        }
+
+        function duplicateBanner(index) {
+            const original = bannerData.stripBanner[index];
+            const duplicate = JSON.parse(JSON.stringify(original));
+            
+            // Generate unique ID
+            let suffix = 2;
+            let newId = `${original.id}_copy`;
+            while (bannerData.stripBanner.find(b => b.id === newId)) {
+                newId = `${original.id}_copy_${suffix}`;
+                suffix++;
+            }
+            duplicate.id = newId;
+            
+            // Insert after original
+            bannerData.stripBanner.splice(index + 1, 0, duplicate);
+            saveToLocalStorage();
+            renderBanners();
+            
+            // Auto-expand the duplicated banner
+            setTimeout(() => {
+                toggleExpand(index + 1);
+            }, 100);
+            
+            showToast('Banner duplicated', 'success');
+        }
+
+        function deleteBanner(index) {
+            if (confirm('Are you sure you want to delete this banner?')) {
+                bannerData.stripBanner.splice(index, 1);
+                saveToLocalStorage();
+                renderBanners();
+                updatePreview();
+                showToast('Banner deleted', 'success');
+            }
+        }
+
+        function setQuickTime(index, field, type) {
+            const now = new Date();
+            let targetDate;
+            
+            switch(type) {
+                case 'now':
+                    targetDate = now;
+                    break;
+                case 'today8':
+                    targetDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 8, 0, 0);
+                    break;
+                case 'tomorrow':
+                    targetDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0);
+                    break;
+                case 'plus1h':
+                    targetDate = new Date(now.getTime() + 3600000);
+                    break;
+                case 'plus1d':
+                    targetDate = new Date(now.getTime() + 86400000);
+                    break;
+                case 'plus1w':
+                    targetDate = new Date(now.getTime() + 604800000);
+                    break;
+            }
+            
+            bannerData.stripBanner[index][field] = formatToISO(targetDate);
+            saveToLocalStorage();
+            renderBanners();
+            updatePreview();
+        }
+
+        function updatePreview() {
+            const previewTime = new Date(document.getElementById('previewTime').value || Date.now());
+            const container = document.getElementById('previewContainer');
+            
+            // Find first eligible banner
+            const eligible = bannerData.stripBanner.find(banner => {
+                if (!banner.status) return false;
+                const onAt = new Date(banner.status_on_at);
+                const offAt = new Date(banner.status_off_at);
+                return previewTime >= onAt && previewTime <= offAt;
+            });
+            
+            if (eligible) {
+                const imageUrl = eligible.image?.EN || eligible.image?.TH || '';
+                container.innerHTML = `
+                    <div class="preview-banner">
+                        <img src="${imageUrl}" onerror="this.style.background='#f0f0f0'; this.src='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'; this.alt='Image not available'">
+                        <div class="preview-banner-info">
+                            <strong>${eligible.id}</strong>
+                            <div style="margin-top: 8px; font-size: 13px; color: #666;">
+                                ${formatDateShort(eligible.status_on_at)} → ${formatDateShort(eligible.status_off_at)}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                container.innerHTML = `
+                    <div class="preview-no-banner">
+                        No eligible banner at this time
+                    </div>
+                `;
+            }
+        }
+
+        function setPreviewNow() {
+            const now = new Date();
+            now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+            document.getElementById('previewTime').value = now.toISOString().slice(0, 16);
+            updatePreview();
+        }
+
+        function checkWarnings(index) {
+            const warnings = [];
+            const banner = bannerData.stripBanner[index];
+            
+            // Check for required fields
+            if (!banner.id) warnings.push({ type: 'error', message: 'Missing ID' });
+            if (!banner.urlLink?.url) warnings.push({ type: 'error', message: 'Missing URL' });
+            if (!banner.status_on_at) warnings.push({ type: 'error', message: 'Missing start date' });
+            if (!banner.status_off_at) warnings.push({ type: 'error', message: 'Missing end date' });
+            
+            // Check for gaps and overlaps with adjacent banners
+            if (index > 0) {
+                const prev = bannerData.stripBanner[index - 1];
+                const prevOff = new Date(prev.status_off_at);
+                const currOn = new Date(banner.status_on_at);
+                
+                const diff = currOn - prevOff;
+                if (diff > 0) {
+                    const hours = Math.floor(diff / 3600000);
+                    const days = Math.floor(hours / 24);
+                    warnings.push({ 
+                        type: 'warning', 
+                        message: `Gap of ${days > 0 ? days + 'd ' : ''}${hours % 24}h with previous banner` 
+                    });
+                } else if (diff < 0) {
+                    const hours = Math.floor(Math.abs(diff) / 3600000);
+                    warnings.push({ 
+                        type: 'error', 
+                        message: `Overlap of ${hours}h with previous banner` 
+                    });
+                }
+            }
+            
+            return warnings;
+        }
+
+        function formatToISO(date) {
+            // Always format with +07:00 timezone
+            const d = new Date(date);
+            const year = d.getFullYear();
+            const month = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            const hours = String(d.getHours()).padStart(2, '0');
+            const minutes = String(d.getMinutes()).padStart(2, '0');
+            const seconds = String(d.getSeconds()).padStart(2, '0');
+            
+            return `${year}-${month}-${day}T${hours}:${minutes}:${seconds}+07:00`;
+        }
+
+        function formatDatetimeLocal(dateString) {
+            if (!dateString) return '';
+            const date = new Date(dateString);
+            date.setMinutes(date.getMinutes() - date.getTimezoneOffset());
+            return date.toISOString().slice(0, 16);
+        }
+
+        function formatDateShort(dateString) {
+            if (!dateString) return 'Not set';
+            const date = new Date(dateString);
+            const options = { 
+                month: 'short', 
+                day: 'numeric', 
+                hour: '2-digit', 
+                minute: '2-digit'
+            };
+            return date.toLocaleDateString('en-US', options);
+        }
+
+        function validateExport() {
+            // Check for required fields
+            let hasWarnings = false;
+            for (let i = 0; i < bannerData.stripBanner.length; i++) {
+                const banner = bannerData.stripBanner[i];
+                if (!banner.id || !banner.urlLink?.url || !banner.status_on_at || !banner.status_off_at) {
+                    showToast('Please fill all required fields before exporting', 'error');
+                    toggleExpand(i);
+                    return false;
+                }
+                
+                // Check if at least one image is provided
+                const hasImage = banner.image && Object.values(banner.image).some(url => url && url.length > 0);
+                if (!hasImage) {
+                    hasWarnings = true;
+                }
+            }
+            
+            if (hasWarnings) {
+                showToast('Some banners have no images. Recommended: 1074×240 px', 'warning');
+            }
+            
+            return true;
+        }
+
+        function downloadJSON() {
+            if (!validateExport()) return;
+            
+            const jsonStr = prettyPrint 
+                ? JSON.stringify(bannerData, null, 2)
+                : JSON.stringify(bannerData);
+            
+            const blob = new Blob([jsonStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            
+            const now = new Date();
+            const timestamp = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}_${String(now.getHours()).padStart(2, '0')}${String(now.getMinutes()).padStart(2, '0')}`;
+            
+            a.href = url;
+            a.download = `CORE_STRIPBANNER_${timestamp}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            showToast('JSON downloaded successfully', 'success');
+        }
+
+        function copyJSON() {
+            if (!validateExport()) return;
+            
+            const jsonStr = prettyPrint 
+                ? JSON.stringify(bannerData, null, 2)
+                : JSON.stringify(bannerData);
+            
+            navigator.clipboard.writeText(jsonStr).then(() => {
+                showToast('JSON copied to clipboard', 'success');
+            }).catch(() => {
+                showToast('Failed to copy JSON', 'error');
+            });
+        }
+
+        function toggleFormat() {
+            prettyPrint = !prettyPrint;
+            document.getElementById('formatLabel').textContent = prettyPrint ? '📐 Pretty' : '📦 Minified';
+            showToast(`Format: ${prettyPrint ? 'Pretty' : 'Minified'}`, 'success');
+        }
+
+        function clearAll() {
+            if (confirm('This will remove all banners. Are you sure?')) {
+                bannerData = {
+                    enable: true,
+                    stripBanner: []
+                };
+                localStorage.removeItem('stripBannerData');
+                renderBanners();
+                updatePreview();
+                showToast('All data cleared', 'success');
+            }
+        }
+
+        function saveToLocalStorage() {
+            localStorage.setItem('stripBannerData', JSON.stringify(bannerData));
+        }
+
+        function loadFromLocalStorage() {
+            const saved = localStorage.getItem('stripBannerData');
+            if (saved) {
+                try {
+                    bannerData = JSON.parse(saved);
+                    renderBanners();
+                    updatePreview();
+                    showToast('Restored from autosave', 'success');
+                } catch (e) {
+                    console.error('Failed to load from localStorage', e);
+                }
+            }
+        }
+
+        function showToast(message, type = '') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = `toast show ${type}`;
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
