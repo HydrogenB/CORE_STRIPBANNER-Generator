@@ -15,6 +15,9 @@
         let historyIndex = -1;
         const MAX_HISTORY = 10;
 
+        // Theme
+        let currentTheme = 'light';
+
         function updateUndoRedoButtons() {
             const undoBtn = document.getElementById("undoBtn");
             const redoBtn = document.getElementById("redoBtn");
@@ -29,6 +32,7 @@
 
         // Initialize
         document.addEventListener('DOMContentLoaded', () => {
+            loadTheme();
             setPreviewNow();
             loadFromLocalStorage();
             loadPreviewLanguages();
@@ -37,7 +41,119 @@
             initKeyboardShortcuts();
             saveState(); // Save initial state
             updateUndoRedoButtons();
+            
+            // Re-initialize Lucide icons after dynamic content
+            if (typeof lucide !== 'undefined') {
+                lucide.createIcons();
+            }
         });
+
+        // Theme functions
+        function loadTheme() {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            setTheme(savedTheme);
+        }
+
+        function setTheme(theme) {
+            currentTheme = theme;
+            document.documentElement.setAttribute('data-theme', theme);
+            localStorage.setItem('theme', theme);
+            updateThemeIcon();
+        }
+
+        function toggleTheme() {
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+            setTheme(newTheme);
+            showToast(`Switched to ${newTheme} mode`, 'success');
+        }
+
+        function updateThemeIcon() {
+            const themeToggle = document.getElementById('themeToggle');
+            if (themeToggle) {
+                const icon = themeToggle.querySelector('i');
+                if (icon) {
+                    icon.setAttribute('data-lucide', currentTheme === 'light' ? 'moon' : 'sun');
+                    if (typeof lucide !== 'undefined') {
+                        lucide.createIcons();
+                    }
+                }
+            }
+        }
+
+        // Preview collapse
+        function togglePreviewCollapse() {
+            const preview = document.getElementById('previewSection');
+            const icon = document.getElementById('previewCollapseIcon');
+            
+            if (preview) {
+                preview.classList.toggle('collapsed');
+                if (icon) {
+                    icon.setAttribute('data-lucide', preview.classList.contains('collapsed') ? 'panel-left-open' : 'panel-left-close');
+                    if (typeof lucide !== 'undefined') {
+                        lucide.createIcons();
+                    }
+                }
+            }
+        }
+
+        // Search/Filter functionality
+        function filterBanners() {
+            const searchInput = document.getElementById('searchInput');
+            const searchClear = document.getElementById('searchClear');
+            const query = searchInput.value.toLowerCase().trim();
+            
+            // Show/hide clear button
+            if (searchClear) {
+                searchClear.style.display = query ? 'flex' : 'none';
+            }
+            
+            const cards = document.querySelectorAll('.banner-card');
+            cards.forEach((card, index) => {
+                const banner = bannerData.stripBanner[index];
+                if (!banner) return;
+                
+                const matchesId = banner.id?.toLowerCase().includes(query);
+                const matchesUrl = banner.urlLink?.url?.toLowerCase().includes(query);
+                
+                if (query === '' || matchesId || matchesUrl) {
+                    card.style.display = '';
+                    card.style.animation = 'fadeIn 0.2s ease';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        function clearSearch() {
+            const searchInput = document.getElementById('searchInput');
+            const searchClear = document.getElementById('searchClear');
+            
+            if (searchInput) {
+                searchInput.value = '';
+                filterBanners();
+            }
+            if (searchClear) {
+                searchClear.style.display = 'none';
+            }
+        }
+
+        // Keyboard shortcuts modal
+        function openShortcutsModal() {
+            const modal = document.getElementById('shortcutsModal');
+            if (modal) {
+                modal.style.display = 'flex';
+                if (typeof lucide !== 'undefined') {
+                    lucide.createIcons();
+                }
+            }
+        }
+
+        function closeShortcutsModal() {
+            const modal = document.getElementById('shortcutsModal');
+            if (modal) {
+                modal.style.display = 'none';
+            }
+        }
 
         // File input handler
         document.getElementById('fileInput').addEventListener('change', (e) => {
@@ -204,6 +320,11 @@
 
         function initKeyboardShortcuts() {
             document.addEventListener('keydown', (e) => {
+                // Don't trigger shortcuts when typing in inputs
+                if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') {
+                    return;
+                }
+                
                 // Undo: Ctrl+Z or Cmd+Z
                 if ((e.ctrlKey || e.metaKey) && e.key === 'z' && !e.shiftKey) {
                     e.preventDefault();
@@ -218,6 +339,15 @@
                 else if ((e.ctrlKey || e.metaKey) && e.key === 's') {
                     e.preventDefault();
                     downloadJSON();
+                }
+                // Show shortcuts: ?
+                else if (e.key === '?') {
+                    e.preventDefault();
+                    openShortcutsModal();
+                }
+                // Escape to close modal
+                else if (e.key === 'Escape') {
+                    closeShortcutsModal();
                 }
             });
         }
@@ -310,27 +440,7 @@
             }
         }
 
-        function initKeyboardShortcuts() {
-            document.addEventListener('keydown', (e) => {
-                // Undo: Ctrl+Z or Cmd+Z
-                if ((e.ctrlKey || e.metaKey) && e.key === 'z' && !e.shiftKey) {
-                    e.preventDefault();
-                    undo();
-                }
-                // Redo: Ctrl+Y or Ctrl+Shift+Z or Cmd+Y or Cmd+Shift+Z
-                else if ((e.ctrlKey || e.metaKey) && (e.key === 'y' || (e.key === 'Z' && e.shiftKey))) {
-                    e.preventDefault();
-                    redo();
-                }
-                // Download: Ctrl+S or Cmd+S
-                else if ((e.ctrlKey || e.metaKey) && e.key === 's') {
-                    e.preventDefault();
-                    downloadJSON();
-                }
-            });
-        }
-
-                function renderBanners() {
+        function renderBanners() {
             const container = document.getElementById('bannerList');
 
             if (!Array.isArray(bannerData.stripBanner)) {
@@ -347,13 +457,26 @@
             if (bannerData.stripBanner.length === 0) {
                 container.innerHTML = `
                     <div class="empty-state">
-                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
-                        </svg>
-                        <p>No banners loaded yet</p>
-                        <p style="margin-top: 8px; font-size: 14px;">Load a JSON file or add a new banner to get started</p>
+                        <div class="empty-state-icon">
+                            <i data-lucide="file-plus-2"></i>
+                        </div>
+                        <h3>No banners yet</h3>
+                        <p>Load a JSON file or create a new banner to get started</p>
+                        <div class="empty-state-actions">
+                            <label for="fileInput" class="btn btn-secondary">
+                                <i data-lucide="upload"></i>
+                                Load JSON
+                            </label>
+                            <button class="btn btn-primary" onclick="addBanner()">
+                                <i data-lucide="plus"></i>
+                                Add Banner
+                            </button>
+                        </div>
                     </div>
                 `;
+                if (typeof lucide !== 'undefined') {
+                    lucide.createIcons();
+                }
                 return;
             }
 
@@ -385,18 +508,32 @@
                 return `
                     <div class="banner-card" data-index="${index}">
                         <div class="banner-card-header">
-                            <span class="drag-handle" title="Drag to reorder">::</span>
+                            <span class="drag-handle" title="Drag to reorder">
+                                <i data-lucide="grip-vertical"></i>
+                            </span>
                             <div class="banner-thumbnails-container">${thumbnailHtml}</div>
                             <div class="banner-info">
                                 <div class="banner-id" title="${banner.id || 'Unnamed Banner'}">${banner.id || 'Unnamed Banner'}</div>
-                                <div class="banner-dates">${formatDateShort(banner.status_on_at)} -> ${formatDateShort(banner.status_off_at)}</div>
+                                <div class="banner-dates">
+                                    <i data-lucide="calendar" style="width: 12px; height: 12px;"></i>
+                                    ${formatDateShort(banner.status_on_at)} → ${formatDateShort(banner.status_off_at)}
+                                </div>
                                 <div class="language-indicators">${languageIndicators}</div>
                             </div>
-                            <span class="banner-status ${banner.status ? 'status-active' : 'status-inactive'}">${banner.status ? 'Active' : 'Inactive'}</span>
+                            <span class="banner-status ${banner.status ? 'status-active' : 'status-inactive'}">
+                                <i data-lucide="${banner.status ? 'check-circle' : 'circle'}" style="width: 12px; height: 12px;"></i>
+                                ${banner.status ? 'Active' : 'Inactive'}
+                            </span>
                             <div class="banner-actions">
-                                <button class="btn btn-sm" onclick="toggleExpand(${index})">View</button>
-                                <button class="btn btn-sm" onclick="duplicateBanner(${index})">Copy</button>
-                                <button class="btn btn-sm btn-danger" onclick="deleteBanner(${index})">Delete</button>
+                                <button class="btn btn-sm" onclick="toggleExpand(${index})" title="View details">
+                                    <i data-lucide="eye"></i>
+                                </button>
+                                <button class="btn btn-sm" onclick="duplicateBanner(${index})" title="Duplicate">
+                                    <i data-lucide="copy"></i>
+                                </button>
+                                <button class="btn btn-sm btn-danger" onclick="deleteBanner(${index})" title="Delete">
+                                    <i data-lucide="trash-2"></i>
+                                </button>
                             </div>
                         </div>
                         ${warningHtml}
@@ -408,6 +545,11 @@
             }).join('');
 
             initSortable();
+            
+            // Re-initialize Lucide icons for dynamic content
+            if (typeof lucide !== 'undefined') {
+                lucide.createIcons();
+            }
         }
 
         function renderBannerForm(banner, index) {
@@ -902,8 +1044,33 @@
 
         function showToast(message, type = '') {
             const toast = document.getElementById('toast');
-            toast.textContent = message;
+            const toastIcon = toast.querySelector('.toast-icon');
+            const toastMessage = toast.querySelector('.toast-message');
+            
+            // Set icon based on type
+            const iconMap = {
+                'success': 'check-circle',
+                'error': 'alert-circle',
+                'warning': 'alert-triangle',
+                '': 'info'
+            };
+            
+            if (toastIcon) {
+                toastIcon.setAttribute('data-lucide', iconMap[type] || 'info');
+            }
+            
+            if (toastMessage) {
+                toastMessage.textContent = message;
+            } else {
+                toast.innerHTML = `<i data-lucide="${iconMap[type] || 'info'}" class="toast-icon"></i><span class="toast-message">${message}</span>`;
+            }
+            
             toast.className = `toast show ${type}`;
+            
+            // Re-initialize icon
+            if (typeof lucide !== 'undefined') {
+                lucide.createIcons();
+            }
             
             setTimeout(() => {
                 toast.classList.remove('show');

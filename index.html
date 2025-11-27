@@ -5,111 +5,248 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CORE_STRIPBANNER JSON Generator</title>
     <link rel="stylesheet" href="assets/css/main.css">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
 </head>
 <body>
     <div class="container">
         <div class="header">
-            <h1>CORE_STRIPBANNER Generator</h1>
+            <div class="header-brand">
+                <div class="logo-icon">
+                    <i data-lucide="layout-template"></i>
+                </div>
+                <div class="header-title">
+                    <h1>CORE_STRIPBANNER</h1>
+                    <span class="header-subtitle">JSON Configuration Generator</span>
+                </div>
+            </div>
             <div class="header-actions">
-                <button class="btn btn-secondary" id="undoBtn" onclick="undo()" disabled title="Undo (Ctrl+Z)">Undo</button>
-                <button class="btn btn-secondary" id="redoBtn" onclick="redo()" disabled title="Redo (Ctrl+Y)">Redo</button>
-                <label for="fileInput" class="btn btn-primary">Load JSON</label>
+                <div class="btn-group">
+                    <button class="btn btn-ghost" id="undoBtn" onclick="undo()" disabled title="Undo (Ctrl+Z)">
+                        <i data-lucide="undo-2"></i>
+                    </button>
+                    <button class="btn btn-ghost" id="redoBtn" onclick="redo()" disabled title="Redo (Ctrl+Y)">
+                        <i data-lucide="redo-2"></i>
+                    </button>
+                </div>
+                <div class="header-divider"></div>
+                <label for="fileInput" class="btn btn-secondary">
+                    <i data-lucide="upload"></i>
+                    <span>Load JSON</span>
+                </label>
                 <input type="file" id="fileInput" accept=".json">
-                <button class="btn btn-secondary" onclick="copyJSON()">Copy JSON</button>
-                <button class="btn btn-primary" onclick="downloadJSON()">Download JSON</button>
-                <button class="btn btn-secondary" onclick="toggleFormat()">
+                <button class="btn btn-secondary" onclick="copyJSON()">
+                    <i data-lucide="copy"></i>
+                    <span>Copy</span>
+                </button>
+                <button class="btn btn-primary" onclick="downloadJSON()">
+                    <i data-lucide="download"></i>
+                    <span>Download</span>
+                </button>
+                <div class="header-divider"></div>
+                <button class="btn btn-ghost" onclick="toggleFormat()" title="Toggle JSON format">
+                    <i data-lucide="code-2"></i>
                     <span id="formatLabel">Pretty</span>
                 </button>
-                <button class="btn btn-secondary" onclick="clearAll()">Clear All</button>
+                <button class="btn btn-ghost btn-danger-hover" onclick="clearAll()" title="Clear all banners">
+                    <i data-lucide="trash-2"></i>
+                </button>
+                <button class="btn btn-ghost" onclick="toggleTheme()" title="Toggle dark mode" id="themeToggle">
+                    <i data-lucide="moon"></i>
+                </button>
             </div>
         </div>
 
         <div class="main-content">
-            <div class="preview-section">
-                <div class="preview-header">
-                    Preview (First Eligible)
-                    <span id="previewSizeText" style="font-size: 12px; color: #666; display: block; margin-top: 4px;">Banner Size: 1074x240 px (Shows TH + EN)</span>
-                </div>
-                <div class="preview-time">
-                    <label>Preview Time:</label>
-                    <input type="datetime-local" id="previewTime" onchange="updatePreview()">
-                    <button class="btn btn-sm" onclick="setPreviewNow()">Now</button>
-                </div>
-                <div class="preview-controls">
-                    <div>
-                        <label>Lang A:</label>
-                        <select id="langASelect" onchange="updatePreviewLanguages()">
-                            <option value="TH">TH</option>
-                            <option value="EN">EN</option>
-                            <option value="MY">MY</option>
-                            <option value="KM">KM</option>
-                            <option value="ZH">ZH</option>
-                        </select>
+            <div class="preview-section" id="previewSection">
+                <div class="section-header">
+                    <div class="section-title">
+                        <i data-lucide="eye"></i>
+                        <span>Live Preview</span>
                     </div>
-                    <div>
-                        <label>Lang B:</label>
-                        <select id="langBSelect" onchange="updatePreviewLanguages()">
-                            <option value="TH">TH</option>
-                            <option value="EN" selected>EN</option>
-                            <option value="MY">MY</option>
-                            <option value="KM">KM</option>
-                            <option value="ZH">ZH</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label>Scale:</label>
-                        <select id="scaleSelect" onchange="updatePreviewScale()">
-                            <option value="0.5">0.5x</option>
-                            <option value="1">1x</option>
-                            <option value="2">2x</option>
-                            <option value="3">3x</option>
-                        </select>
-                    </div>
+                    <button class="btn btn-ghost btn-sm" onclick="togglePreviewCollapse()" title="Collapse preview">
+                        <i data-lucide="panel-left-close" id="previewCollapseIcon"></i>
+                    </button>
                 </div>
-                <div class="timeline-shift-buttons">
-                    <button class="chip" onclick="shiftPreviewTime(-2592000000)" style="background: #fee2e2; color: #dc2626; border-color: #dc2626;">-1M</button>
-                    <button class="chip" onclick="shiftPreviewTime(-604800000)" style="background: #fee2e2; color: #dc2626; border-color: #dc2626;">-1w</button>
-                    <button class="chip" onclick="shiftPreviewTime(-86400000)" style="background: #fee2e2; color: #dc2626; border-color: #dc2626;">-1d</button>
-                    <button class="chip" onclick="shiftPreviewTime(-3600000)" style="background: #fee2e2; color: #dc2626; border-color: #dc2626;">-1h</button>
-                    <button class="chip" onclick="shiftPreviewTime(-60000)" style="background: #fee2e2; color: #dc2626; border-color: #dc2626;">-1m</button>
-                    <button class="chip" onclick="shiftPreviewTime(-1000)" style="background: #fee2e2; color: #dc2626; border-color: #dc2626;">-1s</button>
-                    <button class="chip" onclick="shiftPreviewTime(1000)">+1s</button>
-                    <button class="chip" onclick="shiftPreviewTime(60000)">+1m</button>
-                    <button class="chip" onclick="shiftPreviewTime(3600000)">+1h</button>
-                    <button class="chip" onclick="shiftPreviewTime(86400000)">+1d</button>
-                    <button class="chip" onclick="shiftPreviewTime(604800000)">+1w</button>
-                    <button class="chip" onclick="shiftPreviewTime(2592000000)">+1M</button>
-                </div>
-                <div id="previewContainer">
-                    <div class="preview-no-banner">
-                        No eligible banner at this time
+                
+                <div class="preview-content" id="previewContent">
+                    <div class="preview-info-card">
+                        <i data-lucide="info"></i>
+                        <span id="previewSizeText">Banner Size: 1074×240 px (TH + EN)</span>
+                    </div>
+                    
+                    <div class="preview-controls-grid">
+                        <div class="control-group">
+                            <label><i data-lucide="clock"></i> Preview Time</label>
+                            <div class="input-with-button">
+                                <input type="datetime-local" id="previewTime" onchange="updatePreview()">
+                                <button class="btn btn-sm btn-secondary" onclick="setPreviewNow()">
+                                    <i data-lucide="locate-fixed"></i>
+                                    Now
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="control-row">
+                            <div class="control-group">
+                                <label><i data-lucide="languages"></i> Lang A</label>
+                                <select id="langASelect" onchange="updatePreviewLanguages()">
+                                    <option value="TH">🇹🇭 TH</option>
+                                    <option value="EN">🇬🇧 EN</option>
+                                    <option value="MY">🇲🇲 MY</option>
+                                    <option value="KM">🇰🇭 KM</option>
+                                    <option value="ZH">🇨🇳 ZH</option>
+                                </select>
+                            </div>
+                            <div class="control-group">
+                                <label><i data-lucide="languages"></i> Lang B</label>
+                                <select id="langBSelect" onchange="updatePreviewLanguages()">
+                                    <option value="TH">🇹🇭 TH</option>
+                                    <option value="EN" selected>🇬🇧 EN</option>
+                                    <option value="MY">🇲🇲 MY</option>
+                                    <option value="KM">🇰🇭 KM</option>
+                                    <option value="ZH">🇨🇳 ZH</option>
+                                </select>
+                            </div>
+                            <div class="control-group">
+                                <label><i data-lucide="maximize-2"></i> Scale</label>
+                                <select id="scaleSelect" onchange="updatePreviewScale()">
+                                    <option value="0.5">0.5×</option>
+                                    <option value="1">1×</option>
+                                    <option value="2">2×</option>
+                                    <option value="3">3×</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="timeline-controls">
+                        <span class="timeline-label">Time Travel</span>
+                        <div class="timeline-shift-buttons">
+                            <button class="chip chip-negative" onclick="shiftPreviewTime(-2592000000)">
+                                <i data-lucide="chevrons-left"></i> 1M
+                            </button>
+                            <button class="chip chip-negative" onclick="shiftPreviewTime(-604800000)">1w</button>
+                            <button class="chip chip-negative" onclick="shiftPreviewTime(-86400000)">1d</button>
+                            <button class="chip chip-negative" onclick="shiftPreviewTime(-3600000)">1h</button>
+                            <button class="chip chip-negative" onclick="shiftPreviewTime(-60000)">1m</button>
+                            <button class="chip chip-negative" onclick="shiftPreviewTime(-1000)">1s</button>
+                            <div class="timeline-divider"></div>
+                            <button class="chip chip-positive" onclick="shiftPreviewTime(1000)">1s</button>
+                            <button class="chip chip-positive" onclick="shiftPreviewTime(60000)">1m</button>
+                            <button class="chip chip-positive" onclick="shiftPreviewTime(3600000)">1h</button>
+                            <button class="chip chip-positive" onclick="shiftPreviewTime(86400000)">1d</button>
+                            <button class="chip chip-positive" onclick="shiftPreviewTime(604800000)">1w</button>
+                            <button class="chip chip-positive" onclick="shiftPreviewTime(2592000000)">
+                                1M <i data-lucide="chevrons-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div id="previewContainer" class="preview-display">
+                        <div class="preview-no-banner">
+                            <i data-lucide="image-off"></i>
+                            <p>No eligible banner at this time</p>
+                            <span>Adjust the timeline or add banners to preview</span>
+                        </div>
                     </div>
                 </div>
             </div>
-            <div class="resizer" id="resizer"></div>
+            
+            <div class="resizer" id="resizer">
+                <div class="resizer-handle"></div>
+            </div>
 
             <div class="banners-section">
-                <div class="banners-header">
-                    <h2>Banner List (<span id="bannerCount">0</span>)</h2>
-                    <button class="btn btn-success" onclick="addBanner()">Add Banner</button>
+                <div class="section-header">
+                    <div class="section-title">
+                        <i data-lucide="layers"></i>
+                        <span>Banner List</span>
+                        <span class="badge" id="bannerCount">0</span>
+                    </div>
+                    <div class="section-actions">
+                        <div class="search-box">
+                            <i data-lucide="search"></i>
+                            <input type="text" id="searchInput" placeholder="Search banners..." onkeyup="filterBanners()">
+                            <button class="search-clear" onclick="clearSearch()" id="searchClear" style="display: none;">
+                                <i data-lucide="x"></i>
+                            </button>
+                        </div>
+                        <button class="btn btn-success" onclick="addBanner()">
+                            <i data-lucide="plus"></i>
+                            <span>Add Banner</span>
+                        </button>
+                    </div>
                 </div>
+                
                 <div id="bannerList" class="banner-list">
                     <div class="empty-state">
-                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
-                        </svg>
-                        <p>No banners loaded yet</p>
-                        <p style="margin-top: 8px; font-size: 14px;">Load a JSON file or add a new banner to get started</p>
+                        <div class="empty-state-icon">
+                            <i data-lucide="file-plus-2"></i>
+                        </div>
+                        <h3>No banners yet</h3>
+                        <p>Load a JSON file or create a new banner to get started</p>
+                        <div class="empty-state-actions">
+                            <label for="fileInput" class="btn btn-secondary">
+                                <i data-lucide="upload"></i>
+                                Load JSON
+                            </label>
+                            <button class="btn btn-primary" onclick="addBanner()">
+                                <i data-lucide="plus"></i>
+                                Add Banner
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
 
-    <div id="toast" class="toast"></div>
+    <!-- Toast Notification -->
+    <div id="toast" class="toast">
+        <i data-lucide="check-circle" class="toast-icon"></i>
+        <span class="toast-message"></span>
+    </div>
+
+    <!-- Keyboard Shortcuts Modal -->
+    <div id="shortcutsModal" class="modal" style="display: none;">
+        <div class="modal-backdrop" onclick="closeShortcutsModal()"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i data-lucide="keyboard"></i> Keyboard Shortcuts</h3>
+                <button class="btn btn-ghost" onclick="closeShortcutsModal()">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="shortcut-item">
+                    <span class="shortcut-keys"><kbd>Ctrl</kbd> + <kbd>Z</kbd></span>
+                    <span class="shortcut-desc">Undo</span>
+                </div>
+                <div class="shortcut-item">
+                    <span class="shortcut-keys"><kbd>Ctrl</kbd> + <kbd>Y</kbd></span>
+                    <span class="shortcut-desc">Redo</span>
+                </div>
+                <div class="shortcut-item">
+                    <span class="shortcut-keys"><kbd>Ctrl</kbd> + <kbd>S</kbd></span>
+                    <span class="shortcut-desc">Download JSON</span>
+                </div>
+                <div class="shortcut-item">
+                    <span class="shortcut-keys"><kbd>?</kbd></span>
+                    <span class="shortcut-desc">Show shortcuts</span>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
     <script src="assets/js/app.js"></script>
+    <script>
+        // Initialize Lucide icons after DOM is ready
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+        });
+    </script>
 </body>
 </html>
 
